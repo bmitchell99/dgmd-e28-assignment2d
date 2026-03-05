@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Tic Tac Toe v5</title>
+
+    <style>
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            text-align: center;
+        }
+
+        h1 {
+            margin-top: 20px;
+        }
+
+        #turn {
+            font-size: 22px;
+            margin: 15px auto 10px auto;
+            padding: 10px;
+            width: 200px;
+            border: 2px solid black;
+        }
+
+        #board {
+            width: 350px;
+            margin: 10px auto 20px auto;
+        }
+
+        .square {
+            width: 100px;
+            height: 100px;
+            border: 2px solid #000;
+            display: inline-block;
+            vertical-align: top;
+            margin: 5px;
+            text-align: center;
+            font-size: 60px;
+            line-height: 100px;
+            box-sizing: border-box;
+        }
+
+        .square:hover {
+            background-color: #dddddd;
+        }
+
+        button {
+            padding: 10px 20px;
+            font-size: 16px;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+
+<body>
+
+<h1>Tic Tac Toe Game</h1>
+
+<div id="turn"></div>
+
+<div id="board">
+    <script>
+        // Create the 9 squares
+        const NUM_SQUARES = 9;
+        for (let i = 0; i < NUM_SQUARES; i++) {
+            let id = "sq" + i;
+            document.write("<div class='square' id='" + id + "'></div>");
+        }
+    </script>
+</div>
+
+<button id="startBtn">Start Game</button>
+
+<script>
+
+    let currentPlayer;
+    let gameOver = false;   // prevents moves after win or stalemate
+
+    window.onload = function()
+    {
+        // assign the click handler to each square
+        document.querySelectorAll(".square")
+        .forEach(square => {
+            square.onclick = squareClickHandler;
+        });
+
+        // start button clears board and starts first game
+        document.getElementById("startBtn").onclick = startGame;
+
+        startGame(); 
+    };
+    
+   // Start / Reset Game Function
+    function startGame()
+    {
+        // Clears all the squares
+        document.querySelectorAll(".square")
+        .forEach(square => {
+            square.innerHTML = "";
+        });
+
+        // Randomly chooses the starting player
+        currentPlayer = Math.random() < 0.5 ? "X" : "O";
+        gameOver = false;
+
+        updateTurnDisplay();
+    }
+
+    // Controls what happens when a square is clicked; it prevents moves if the game is over, adds the X or O
+    function squareClickHandler()
+    {
+        if (gameOver) return;
+
+        // Only allow to move if square is empty
+        if (this.innerHTML === "")
+        {
+            this.innerHTML = currentPlayer;
+
+            checkGameStatus();
+
+            // Switch turns only if game not finished
+            if (!gameOver)
+            {
+                currentPlayer = (currentPlayer === "X") ? "O" : "X";
+                updateTurnDisplay();
+            }
+        }
+    }
+
+    function updateTurnDisplay()
+    {
+        document.getElementById("turn").innerHTML = currentPlayer + "'s Turn";
+    }
+
+    // Check win or stalemate
+    function checkGameStatus()
+    {
+        // Create array of board values
+        let squares = document.querySelectorAll(".square");
+
+        let moves = Array.from(squares).map(square =>
+            square.innerHTML === "" ? "-" : square.innerHTML
+        );
+
+        // Create array of 8 win condition strings
+        let winConditions = [
+            moves[0] + moves[1] + moves[2], // Row 1
+            moves[3] + moves[4] + moves[5], // Row 2
+            moves[6] + moves[7] + moves[8], // Row 3
+            moves[0] + moves[3] + moves[6], // Column 1
+            moves[1] + moves[4] + moves[7], // Column 2
+            moves[2] + moves[5] + moves[8], // Column 3
+            moves[0] + moves[4] + moves[8], // Diagonal
+            moves[2] + moves[4] + moves[6]  // Diagonal
+        ];
+
+        if (winConditions.includes("XXX"))
+        {
+            document.getElementById("turn").innerHTML = "X Wins!";
+            gameOver = true;
+            return;
+        }
+
+        if (winConditions.includes("OOO"))
+        {
+            document.getElementById("turn").innerHTML = "O Wins!";
+            gameOver = true;
+            return;
+        }
+
+        // Check for stalemate
+        if (!moves.includes("-"))
+        {
+            document.getElementById("turn").innerHTML = "Stalemate!";
+            gameOver = true;
+            return;
+        }
+    }
+
+</script>
+
+</body>
+</html>
